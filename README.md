@@ -1,37 +1,83 @@
-# Rupture
+<div align="center">
 
-Rupture breaks your .NET microservices on purpose, so production does not have to.
+<br />
 
-Rupture is a chaos engineering tool for local .NET microservice systems. It injects controlled failures, collects request observations, validates business invariants, and generates a technical Markdown report that explains whether the system recovered safely.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Rupture-Chaos%20Engineering%20for%20.NET-FAFAFA?style=for-the-badge&logoColor=080808&labelColor=FAFAFA">
+  <img alt="Rupture" src="https://img.shields.io/badge/Rupture-Chaos%20Engineering%20for%20.NET-080808?style=for-the-badge&logoColor=FAFAFA&labelColor=080808">
+</picture>
 
-This is not a CRUD app or a generic dashboard. The MVP is designed as an engineering portfolio project: a CLI, ASP.NET Core middleware, YAML scenarios, a realistic ecommerce sample, automated tests, and architecture documentation.
+<br />
+<br />
 
-## What It Does
+**Break your .NET microservices on purpose, so production does not have to.**
 
-- Runs chaos scenarios from YAML.
-- Injects latency, HTTP 500, timeout, and duplicate event faults.
-- Targets ASP.NET Core Minimal API services through internal `X-Rupture-*` headers.
-- Validates HTTP expectations and SQL business invariants.
-- Generates a Markdown report with impact, recommendations, and a resilience score.
-- Includes an ecommerce sample with Gateway, Orders, Inventory, Payments, and Notifications services.
+<br />
+
+[![.NET 10](https://img.shields.io/badge/.NET-10-080808?style=flat-square&labelColor=080808&logoColor=FAFAFA&logo=dotnet)](https://dotnet.microsoft.com)
+[![License: MIT](https://img.shields.io/badge/license-MIT-080808?style=flat-square&labelColor=080808)](./LICENSE)
+[![Docker](https://img.shields.io/badge/docker-required-080808?style=flat-square&labelColor=080808&logo=docker&logoColor=FAFAFA)](https://www.docker.com)
+
+<br />
+
+</div>
+
+---
+
+## Overview
+
+**Rupture** is a chaos engineering tool for local .NET microservice systems. It injects controlled failures, collects request observations, validates business invariants, and generates a technical Markdown report that explains whether the system recovered safely.
+
+```
+$ rupture run payment-timeout
+
+  Scenario: payment-timeout
+
+  Injecting 8s latency into Payments.Api...
+  Sending checkout request...
+  Collecting telemetry...
+  Validating business invariants...
+  Generating report...
+
+  Result: Failed
+
+  The system recovered technically, but violated a business invariant
+  or latency objective.
+```
+
+---
+
+## What it does
+
+- Runs chaos scenarios defined in YAML
+- Injects latency, HTTP 500, timeout, and duplicate event faults
+- Targets ASP.NET Core Minimal API services via internal `X-Rupture-*` headers
+- Validates HTTP expectations and SQL business invariants
+- Generates a Markdown report with impact, recommendations, and a resilience score (0–100)
+- Ships with a realistic ecommerce sample: Gateway, Orders, Inventory, Payments, and Notifications
+
+---
 
 ## Stack
 
-- .NET 10 and C#
-- ASP.NET Core Minimal APIs
-- Aspire AppHost
-- PostgreSQL, Redis, RabbitMQ
-- OpenTelemetry
-- Microsoft.Extensions.Http.Resilience and Polly
-- xUnit and Testcontainers
-- Docker
-- System.CommandLine
-- Spectre.Console
-- YAML scenarios
+| Layer | Technology |
+|---|---|
+| Runtime | .NET 10, C# |
+| APIs | ASP.NET Core Minimal APIs |
+| Orchestration | Aspire AppHost |
+| Infrastructure | PostgreSQL, Redis, RabbitMQ |
+| Observability | OpenTelemetry |
+| Resilience | Microsoft.Extensions.Http.Resilience, Polly |
+| Testing | xUnit, Testcontainers |
+| CLI | System.CommandLine, Spectre.Console |
+| Containers | Docker |
+| Scenarios | YAML |
 
-## Repository Layout
+---
 
-```text
+## Repository layout
+
+```
 Rupture/
 ├── src/
 │   ├── Rupture.Cli/
@@ -46,9 +92,11 @@ Rupture/
 └── docs/
 ```
 
-## Quick Start
+---
 
-Install .NET 10 SDK and Docker.
+## Quick start
+
+**Prerequisites:** .NET 10 SDK and Docker.
 
 ```bash
 dotnet restore Rupture.slnx
@@ -56,38 +104,24 @@ dotnet build Rupture.slnx
 dotnet test Rupture.slnx
 ```
 
-Run a deterministic demo without starting services:
+Run a deterministic demo without starting any services:
 
 ```bash
 dotnet run --project src/Rupture.Cli -- run payment-timeout --dry-run
 dotnet run --project src/Rupture.Cli -- report
 ```
 
-Expected shape:
+---
 
-```text
-Scenario: payment-timeout
+## Run against the ecommerce sample
 
-Injecting 8s latency into Payments.Api...
-Sending checkout request...
-Collecting telemetry...
-Validating business invariants...
-Generating report...
-
-Result: Failed
-
-The system recovered technically, but violated a business invariant or latency objective.
-```
-
-## Run Against the Ecommerce Sample
-
-Start local infrastructure:
+**1. Start local infrastructure**
 
 ```bash
 docker compose up -d
 ```
 
-Start services in separate terminals:
+**2. Start services**
 
 ```bash
 dotnet run --project samples/Ecommerce/Orders.Api
@@ -96,7 +130,7 @@ dotnet run --project samples/Ecommerce/Payments.Api
 dotnet run --project samples/Ecommerce/Gateway.Api
 ```
 
-Run the scenario:
+**3. Run the scenario**
 
 ```bash
 dotnet run --project src/Rupture.Cli -- run payment-timeout \
@@ -104,30 +138,34 @@ dotnet run --project src/Rupture.Cli -- run payment-timeout \
   --connection-string "Host=localhost;Port=5432;Database=ecommerce;Username=postgres;Password=postgres"
 ```
 
-Print the latest report:
+**4. Print the latest report**
 
 ```bash
 dotnet run --project src/Rupture.Cli -- report
 ```
 
-## CLI
+---
+
+## CLI reference
 
 ```bash
-Rupture run <scenario>
-Rupture report
+rupture run <scenario>    # Run a chaos scenario
+rupture report            # Print the latest report
 ```
 
-Useful options:
+| Option | Description |
+|---|---|
+| `--scenarios-dir` | Path to scenarios directory (default: `scenarios`) |
+| `--output` | Path to reports output directory (default: `reports`) |
+| `--base-url` | Base URL of the gateway service |
+| `--checkout-path` | Checkout endpoint path (default: `/checkout`) |
+| `--connection-string` | PostgreSQL connection string for invariant validation |
+| `--dry-run` | Simulate the scenario without starting services |
+| `--verbose` | Show detailed output |
 
-- `--scenarios-dir scenarios`
-- `--output reports`
-- `--base-url http://localhost:8080`
-- `--checkout-path /checkout`
-- `--connection-string "..."`
-- `--dry-run`
-- `--verbose`
+---
 
-## ASP.NET Core Integration
+## ASP.NET Core integration
 
 ```csharp
 builder.Services.AddRupture(options => options.ServiceName = "Payments.Api");
@@ -135,7 +173,7 @@ builder.Services.AddRupture(options => options.ServiceName = "Payments.Api");
 app.UseRupture();
 ```
 
-Faults can be activated with internal headers:
+Faults are activated via internal headers — safe for use only within your local network:
 
 ```http
 X-Rupture-Scenario: payment-timeout
@@ -144,7 +182,9 @@ X-Rupture-Fault: latency
 X-Rupture-Duration: 8000
 ```
 
-## Scenario Example
+---
+
+## Scenario format
 
 ```yaml
 name: payment-timeout
@@ -175,24 +215,30 @@ expectations:
     expected: 0
 ```
 
-## Report Output
+---
 
-Each run creates a Markdown report under `reports/` with:
+## Report output
 
-- scenario name
-- affected services
-- injected faults
-- requests executed
-- trace hints
-- business rules validated
-- result and impact
-- technical recommendations
-- resilience score from 0 to 100
+Each run writes a Markdown report to `reports/` containing:
+
+- Scenario name and affected services
+- Injected faults and requests executed
+- Trace hints and business rules validated
+- Result, impact summary, and technical recommendations
+- Resilience score from 0 to 100
+
+---
 
 ## Roadmap
 
-- Persist run history.
-- Add richer OpenTelemetry trace correlation.
-- Add first-class broker fault injection.
-- Add Kubernetes and Docker network chaos adapters.
-- Publish `Rupture.Cli` as a .NET tool and `Rupture.AspNetCore` as a NuGet package.
+- Persist run history
+- Add richer OpenTelemetry trace correlation
+- Add first-class broker fault injection
+- Add Kubernetes and Docker network chaos adapters
+- Publish `Rupture.Cli` as a .NET global tool and `Rupture.AspNetCore` as a NuGet package
+
+---
+
+## License
+
+MIT © Rupture contributors
