@@ -1,0 +1,36 @@
+name: update-license-year
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 1 1 *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-license-year:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update LICENSE.MD copyright year
+        shell: bash
+        run: |
+          year="$(date -u +'%Y')"
+          sed -i "1s/^Copyright .*/Copyright ${year} ${{ github.repository_owner }}/" LICENSE.MD
+
+      - name: Commit license update
+        shell: bash
+        run: |
+          if git diff --quiet -- LICENSE.MD; then
+            echo "LICENSE.MD is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LICENSE.MD
+          git commit -m "Update license year"
+          git push
