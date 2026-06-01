@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Rupture.Core\Rupture.Core.csproj" />
+  </ItemGroup>
+</Project>

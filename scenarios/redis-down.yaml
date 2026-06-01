@@ -1,0 +1,19 @@
+name: redis-down
+description: Simulates unavailable Redis state during idempotency checks.
+
+target:
+  service: Gateway.Api
+  endpoint: POST /checkout
+
+faults:
+  - type: timeout
+    duration: 5s
+    probability: 100
+
+expectations:
+  - name: gateway_should_degrade_without_cache
+    type: http_response_time
+    maxDuration: 3s
+
+impact: Cache failures must not block checkout forever.
+suggestedFix: Use bounded cache timeouts and fall back to PostgreSQL-backed idempotency checks.

@@ -1,0 +1,24 @@
+name: duplicate-event
+description: Duplicates an order confirmation event to validate idempotent consumers.
+
+target:
+  service: Notifications.Worker
+  endpoint: order.paid
+
+faults:
+  - type: duplicate-event
+    eventName: order.paid
+    probability: 100
+
+expectations:
+  - name: notification_should_be_sent_once
+    type: business_invariant
+    query: |
+      SELECT COUNT(*)
+      FROM notification_log
+      GROUP BY order_id
+      HAVING COUNT(*) > 1
+    expected: 0
+
+impact: Duplicate events should be absorbed by consumers without duplicated user-visible effects.
+suggestedFix: Store processed message IDs and make consumers idempotent.

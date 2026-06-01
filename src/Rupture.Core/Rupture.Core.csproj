@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Rupture.Core</PackageId>
+    <Description>Core contracts and execution results for Rupture chaos scenarios.</Description>
+  </PropertyGroup>
+</Project>

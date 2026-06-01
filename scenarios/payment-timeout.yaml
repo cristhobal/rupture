@@ -1,0 +1,38 @@
+name: payment-timeout
+description: Simulates a slow payment provider during checkout.
+
+target:
+  service: Payments.Api
+  endpoint: POST /payments
+
+faults:
+  - type: latency
+    duration: 8s
+    probability: 100
+
+expectations:
+  - name: gateway_should_not_timeout
+    type: http_response_time
+    maxDuration: 3s
+
+  - name: paid_orders_must_have_reserved_stock
+    type: business_invariant
+    query: |
+      SELECT COUNT(*)
+      FROM orders o
+      LEFT JOIN inventory_reservations r ON r.order_id = o.order_id
+      WHERE o.status = 'Paid'
+      AND r.order_id IS NULL
+    expected: 0
+
+  - name: order_should_not_remain_pending_forever
+    type: business_invariant
+    query: |
+      SELECT COUNT(*)
+      FROM orders
+      WHERE status = 'Pending'
+      AND created_at < NOW() - INTERVAL '60 seconds'
+    expected: 0
+
+impact: The system recovered technically, but violated a business invariant or latency objective.
+suggestedFix: Use idempotency keys, outbox pattern, and a compensation event when payment fails.

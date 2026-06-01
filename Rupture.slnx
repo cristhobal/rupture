@@ -1,0 +1,18 @@
+<Solution>
+  <Project Path="src/Rupture.Core/Rupture.Core.csproj" />
+  <Project Path="src/Rupture.Scenarios/Rupture.Scenarios.csproj" />
+  <Project Path="src/Rupture.Reporter/Rupture.Reporter.csproj" />
+  <Project Path="src/Rupture.AspNetCore/Rupture.AspNetCore.csproj" />
+  <Project Path="src/Rupture.Testing/Rupture.Testing.csproj" />
+  <Project Path="src/Rupture.Cli/Rupture.Cli.csproj" />
+  <Project Path="samples/Ecommerce/Ecommerce.ServiceDefaults/Ecommerce.ServiceDefaults.csproj" />
+  <Project Path="samples/Ecommerce/Gateway.Api/Gateway.Api.csproj" />
+  <Project Path="samples/Ecommerce/Orders.Api/Orders.Api.csproj" />
+  <Project Path="samples/Ecommerce/Payments.Api/Payments.Api.csproj" />
+  <Project Path="samples/Ecommerce/Inventory.Api/Inventory.Api.csproj" />
+  <Project Path="samples/Ecommerce/Notifications.Worker/Notifications.Worker.csproj" />
+  <Project Path="samples/Ecommerce/Ecommerce.AppHost/Ecommerce.AppHost.csproj" />
+  <Project Path="tests/Rupture.UnitTests/Rupture.UnitTests.csproj" />
+  <Project Path="tests/Rupture.IntegrationTests/Rupture.IntegrationTests.csproj" />
+  <Project Path="tests/Rupture.SampleTests/Rupture.SampleTests.csproj" />
+</Solution>

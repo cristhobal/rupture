@@ -1,0 +1,24 @@
+name: inventory-unavailable
+description: Forces Inventory.Api to return HTTP 500 while checkout is reserving stock.
+
+target:
+  service: Inventory.Api
+  endpoint: POST /inventory/reservations
+
+faults:
+  - type: http500
+    probability: 100
+
+expectations:
+  - name: order_should_not_be_paid_when_inventory_fails
+    type: business_invariant
+    query: |
+      SELECT COUNT(*)
+      FROM orders o
+      LEFT JOIN inventory_reservations r ON r.order_id = o.order_id
+      WHERE o.status = 'Paid'
+      AND r.order_id IS NULL
+    expected: 0
+
+impact: Checkout must stop before payment if stock cannot be reserved.
+suggestedFix: Treat inventory reservation as a required precondition and persist compensating failure state.

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Rupture</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>Rupture</ToolCommandName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Rupture.Core\Rupture.Core.csproj" />
+    <ProjectReference Include="..\Rupture.Reporter\Rupture.Reporter.csproj" />
+    <ProjectReference Include="..\Rupture.Scenarios\Rupture.Scenarios.csproj" />
+    <ProjectReference Include="..\Rupture.Testing\Rupture.Testing.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Spectre.Console" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+</Project>
